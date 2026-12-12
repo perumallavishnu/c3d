@@ -1,0 +1,413 @@
+// C3D store database. All money is stored in paise (integer) to avoid float errors.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Neon: DATABASE_URL is the pooled connection (host contains "-pooler") used by the running site;
+// DIRECT_URL is the direct connection used by `prisma db push` / migrations.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PRINTING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum QuoteStatus {
+  SUBMITTED
+  QUOTED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum SectionKind {
+  CATEGORY
+  HANDPICKED
+}
+
+// ---------- Auth (Auth.js) ----------
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  phone         String?   @unique
+  role          Role      @default(CUSTOMER)
+  welcomedAt    DateTime?
+  marketingOptIn Boolean  @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts  Account[]
+  sessions  Session[]
+  addresses Address[]
+  cartItems CartItem[]
+  orders    Order[]
+  quotes    Quote[]
+  wishlist  WishlistItem[]
+  reviews   Review[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  fullName  String
+  phone     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Catalogue ----------
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  blurb       String?
+  sortOrder   Int       @default(0)
+  visible     Boolean   @default(true)
+  products    Product[]
+  sections    Section[]
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  name           String
+  slug           String        @unique
+  description    String
+  categoryId     String
+  pricePaise     Int
+  comparePaise   Int?
+  status         ProductStatus @default(DRAFT)
+  stock          Int           @default(0) // ready-made units on the shelf
+  madeToOrder    Boolean       @default(true) // can be printed on demand when stock is 0
+  leadDays       Int           @default(3)
+  personalizable Boolean       @default(false)
+  personalizationLabel String? // e.g. "Name on the plate"
+  personalizationMax   Int     @default(20)
+  material       String        @default("PLA")
+  weightGrams    Int           @default(100) // shipping weight
+  images         String[]
+  featured       Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  category     Category         @relation(fields: [categoryId], references: [id])
+  variants     ProductVariant[]
+  sectionLinks SectionProduct[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  wishlist     WishlistItem[]
+  reviews      Review[]
+
+  @@index([status, categoryId])
+}
+
+model ProductVariant {
+  id         String  @id @default(cuid())
+  productId  String
+  label      String // "Small 10 cm / Gold"
+  pricePaise Int // absolute price for this variant
+  stock      Int     @default(0)
+  sortOrder  Int     @default(0)
+  active     Boolean @default(true)
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+// Homepage sections the owner can show/hide and reorder.
+model Section {
+  id         String         @id @default(cuid())
+  title      String
+  subtitle   String?
+  kind       SectionKind    @default(HANDPICKED)
+  categoryId String?
+  visible    Boolean        @default(true)
+  sortOrder  Int            @default(0)
+  startsAt   DateTime?
+  endsAt     DateTime?
+  category   Category?      @relation(fields: [categoryId], references: [id])
+  products   SectionProduct[]
+}
+
+model SectionProduct {
+  sectionId String
+  productId String
+  sortOrder Int     @default(0)
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([sectionId, productId])
+}
+
+// Seasonal / festival banners with a schedule.
+model Banner {
+  id        String    @id @default(cuid())
+  eyebrow   String?
+  title     String
+  body      String?
+  ctaLabel  String?
+  ctaHref   String?
+  imageUrl  String?
+  tone      String    @default("clay") // clay | marigold | indigo | leaf
+  active    Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+}
+
+model Coupon {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  percentOff    Int? // 1-90
+  flatOffPaise  Int?
+  minOrderPaise Int       @default(0)
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  active        Boolean   @default(true)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  createdAt     DateTime  @default(now())
+}
+
+// ---------- Cart & orders ----------
+model CartItem {
+  id              String          @id @default(cuid())
+  userId          String
+  productId       String
+  variantId       String?
+  quantity        Int
+  personalization String?
+  selected        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  number            String      @unique // BOM-2612-0042
+  userId            String
+  status            OrderStatus @default(PENDING_PAYMENT)
+  subtotalPaise     Int
+  discountPaise     Int         @default(0)
+  shippingPaise     Int
+  servicePaise      Int
+  totalPaise        Int
+  taxIncludedPaise  Int         @default(0) // GST portion already inside prices
+  couponCode        String?
+  shipName          String
+  shipPhone         String
+  shipLine1         String
+  shipLine2         String?
+  shipCity          String
+  shipState         String
+  shipPincode       String
+  razorpayOrderId   String?     @unique
+  razorpayPaymentId String?     @unique
+  paidAt            DateTime?
+  courier           String?
+  trackingNumber    String?
+  trackingUrl       String?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  reminderSentAt    DateTime?
+  reviewAskedAt     DateTime?
+  notes             String?
+  quoteId           String?     @unique
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+  quote Quote?      @relation(fields: [quoteId], references: [id])
+  events OrderEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id              String          @id @default(cuid())
+  orderId         String
+  productId       String?
+  variantId       String?
+  name            String // snapshot
+  variantLabel    String?
+  unitPaise       Int
+  quantity        Int
+  personalization String?
+  order           Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product         Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  type      String
+  detail    String?
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+// Webhook events already processed (idempotency).
+model PaymentEvent {
+  id        String   @id // razorpay event id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+// ---------- Custom print quotes ----------
+model Quote {
+  id             String      @id @default(cuid())
+  number         String      @unique // Q-2612-0007
+  userId         String
+  status         QuoteStatus @default(SUBMITTED)
+  fileKey        String // storage key, never a public path
+  fileName       String
+  fileBytes      Int
+  volumeCm3      Float?
+  material       String
+  color          String
+  quality        String // draft | standard | fine
+  infillPercent  Int
+  quantity       Int
+  notes          String?
+  estimatePaise  Int?
+  quotedPaise    Int? // final price per the whole quote, set by admin
+  adminMessage   String?
+  quotedAt       DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User        @relation(fields: [userId], references: [id])
+  order          Order?
+}
+
+// ---------- Customer engagement ----------
+model WishlistItem {
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+// Only customers with a delivered order containing the product can review it (verified buyers).
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String
+  rating    Int // 1-5
+  title     String?
+  body      String
+  hidden    Boolean  @default(false) // owner can hide abusive reviews
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId, hidden])
+}
+
+// Contact form messages, kept even if the notification email fails.
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  orderRef  String?
+  message   String
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// Single-row store settings the owner can edit.
+model StoreSetting {
+  id                    Int     @id @default(1)
+  shippingPaise         Int     @default(6000)
+  freeShippingOverPaise Int     @default(99900)
+  servicePercent        Float   @default(2) // covers payment gateway fee
+  serviceMinPaise       Int     @default(500)
+  gstPercent            Float   @default(18) // prices include GST
+  gstin                 String?
+  announcement          String?
+}
+
+// Rate limit buckets (works on any host without Redis).
+model RateLimit {
+  key       String   @id
+  count     Int
+  resetAt   DateTime
+}
