@@ -30,30 +30,38 @@ Screenshot:  serif headline "Personal pieces, made to last." beside the line-dra
 | paper | `#FBFAF7` | page ground, warm white |
 | stone (paper-2) | `#F2EEE6` | hero panel, image wells, row hovers |
 | card | `#FFFFFF` | cards, forms, trust band |
-| ink | `#151412` | text, primary buttons, footer, curtain |
+| ink | `#151412` | text, primary buttons, footer |
 | muted | `#6B655C` | secondary text, eyebrows (5.5:1 on paper) |
 | line | `#E5DFD4` | hairlines |
 | accent (emerald) | `#1F4A3A` | trust icons, focus ring, btn-primary, cart count |
-| gold (brass) | `#A88A52` | fine details only: step numbers, the light line, one band of the mark. Never small body text |
+| gold (brass) | `#A88A52` | fine details only: step numbers, the light line, Never small body text |
 
 Seasonal banner tones (marigold, indigo, leaf) stay for the owner's festival banners only.
 
 ## Type
 
-- **Display: Cormorant Garamond** (Google, 500/600 + italic). Headings 28 px and up, letter-spacing
-  -0.012em, leading 1.02. Italic carries the second half of key headlines ("made to last").
-- **Text: Manrope** (Google, variable). Body 15 to 17 px, leading 1.6. Prices, order numbers and
-  every number a shopper must read are set in Manrope semibold, lining tabular figures.
-- **Eyebrows and buttons:** Manrope 12 to 12.5 px, 600, uppercase, tracking 0.14 to 0.16em.
-- Wordmark: the name in Cormorant semibold capitals, tracking 0.2em.
+The site speaks in the logo's two voices.
+
+- **Display: Iosevka Charon Mono** (Google Fonts, self-hosted in `src/fonts/` because Next's font
+  list does not have it yet; 300/400/500/700). The "C3D" of the logo. Headings 28 px and up in Light
+  300, tracking -0.02em, leading 1.04. Also prices and order numbers (`.num`, tabular figures),
+  eyebrows (12 px, 500, tracking 0.14em) and buttons (13 px, 500, tracking 0.12em), all uppercase.
+- **Text: Inria Sans** (Google, 300/400/700 + italic). The "WORLD" of the logo. Body 15 to 17 px,
+  leading 1.6, nav and forms. Italic Light carries the second half of key headlines
+  ("made to last"), so one headline holds both voices.
+- Why they pair: both are narrow and humanist at heart. The mono is exact and even, like a print
+  layer; Inria Sans has slightly irregular, hand-cut curves. Machine-made, finished by hand.
 
 Scale: `--t-xl clamp(2.6rem, 1.4rem + 4.6vw, 5.6rem)`, `--t-l clamp(2rem, 1.4rem + 2.2vw, 3.2rem)`.
 
 ## Logo and icons
 
-Mark: a sphere half built from four print layers (top layer brass), the outline above showing
-what it will become. Name-independent. `Mark` in `src/components/Logo.tsx`; favicon
-`src/app/icon.svg`, `apple-icon.tsx`, `opengraph-image.tsx` (the share card reads `brand.name`).
+Lockup: **C3D** in Iosevka Charon Mono Light over **WORLD** in Inria Sans Regular, set to the same
+width. Built as outlines in `src/components/logo-paths.ts` (drawn from the font files), so it is
+sharp at every size and never waits for a font. `Logo` (stacked lockup) and `Mark` (C3D alone) in
+`src/components/Logo.tsx`; both use `currentColor`. Favicon `src/app/icon.svg` is C3D on ink;
+`apple-icon.tsx` and `opengraph-image.tsx` use the full lockup. Secondary logos from the owner
+replace these paths when ready.
 
 ## Grid and shape
 
@@ -62,13 +70,14 @@ cards and media 6 px. Borders are 1 px hairlines.
 
 ## Motion language
 
-- Eases: `expo.out` entrances, `expo.inOut` curtains, `power3.out` small things. Nothing stepped.
+- Eases: `expo.out` entrances, `power3.out` small things. Nothing stepped.
 - Text: line masks rising from below (`data-split`), stagger 0.07 s.
 - Buttons: a second tone rises from the bottom on hover/focus; the arrow steps right.
 - Product cards: the image eases in 4%, the title gains a hairline.
 - Nav: a hairline draws in from the left; the current page keeps it.
 - Index rows: a stone band rises behind the row.
-- Page transition: six ink panels rise and lift (0.55 s). Reduced motion: a short fade.
+- Page change: no curtain. The current page stays until the next is ready; a 2 px emerald line
+  runs along the top only if loading takes longer than 180 ms.
 - Idle: the hero's brass line drifts over the vase; paused off screen, absent under reduced motion.
 
 ## Home composition
@@ -81,7 +90,7 @@ cards and media 6 px. Borders are 1 px hairlines.
 [ Shop by category: index list, 2 columns ]
 [ shelf 1 ] [ ink block: custom orders + example estimate ] [ shelves 2, 3 ]
 [ How it works: 4 numbered steps ]
-[ footer: mark + name, tagline, contact promise, Shop / Help columns, payment line ]
+[ footer: C3D WORLD lockup, tagline, contact promise, Shop / Help columns, payment line ]
 ```
 
 ## Assumptions and placeholders

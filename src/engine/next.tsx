@@ -1,9 +1,40 @@
 "use client";
 // Next.js App Router adapter. Render <Engine setup={…} /> once, as the LAST child of <body>.
-// Internal links (plain <a> or next/link) get leave, push, enter. Opt out with data-no-transition.
+// Internal links (plain <a> or next/link) navigate client-side. The current page stays on screen
+// until the next one is ready; a thin line at the top shows progress only if that takes a moment.
+// Opt out with data-no-transition.
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { boot, cleanup, enter, leave, onPage, type PageFn } from "./index";
+import { gsap } from "gsap";
+import { boot, enter, onPage, type PageFn } from "./index";
+
+const SHOW_AFTER = 180; // ms: fast pages never show the line
+let showTimer = 0;
+let giveUp = 0;
+const bar = () => document.getElementById("progress");
+
+function progressStart() {
+  const el = bar();
+  if (!el) return;
+  clearTimeout(showTimer);
+  clearTimeout(giveUp);
+  gsap.killTweensOf(el);
+  gsap.set(el, { scaleX: 0, autoAlpha: 0 });
+  showTimer = window.setTimeout(() => {
+    gsap.set(el, { autoAlpha: 1 });
+    gsap.to(el, { scaleX: 0.9, duration: 8, ease: "power3.out" });
+  }, SHOW_AFTER);
+  giveUp = window.setTimeout(progressDone, 15000);
+}
+
+function progressDone() {
+  const el = bar();
+  clearTimeout(showTimer);
+  clearTimeout(giveUp);
+  if (!el || gsap.getProperty(el, "opacity") === 0) return;
+  gsap.killTweensOf(el);
+  gsap.timeline().to(el, { scaleX: 1, duration: 0.2, ease: "power2.out" }).to(el, { autoAlpha: 0, duration: 0.25 });
+}
 
 export function Engine({ setup }: { setup?: () => void }) {
   const router = useRouter();
@@ -21,19 +52,14 @@ export function Engine({ setup }: { setup?: () => void }) {
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download") || a.hasAttribute("data-no-transition")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-      if (url.pathname === location.pathname) return; // hash, query change or same page: no curtain
-      // Admin and checkout flows stay instant: they are tools, not the showroom.
-      if (location.pathname.startsWith("/admin") && url.pathname.startsWith("/admin")) return;
+      if (url.pathname === location.pathname) return; // hash or query change on the same page: Next handles it
       e.preventDefault();
-      if (mode.current !== "idle") return;
       mode.current = "push";
       const href = url.pathname + url.search + url.hash;
-      router.prefetch(href);
-      await leave();
-      cleanup();
+      progressStart();
       router.push(href, { scroll: false });
     };
-    const onPop = () => { mode.current = "pop"; cleanup(); };
+    const onPop = () => { mode.current = "pop"; };
     document.addEventListener("click", onClick, true);
     addEventListener("popstate", onPop);
     return () => {
@@ -46,7 +72,8 @@ export function Engine({ setup }: { setup?: () => void }) {
     if (first.current) { first.current = false; return; }
     const pop = mode.current === "pop";
     mode.current = "idle";
-    enter({ transition: !pop, scrollTop: !pop });
+    progressDone();
+    enter({ transition: false, scrollTop: !pop });
   }, [pathname]);
 
   return null;

@@ -26,7 +26,11 @@ function Shell({ preview, children }: { preview: string; children: React.ReactNo
       <Body style={s.body}>
         <Container style={s.card}>
           <Section>
-            <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 20, letterSpacing: "0.22em", color: c.ink }}>{brand.name.toUpperCase()}</span>
+            {/* The logo as text: email apps rarely load web fonts, so this falls back to a system mono and sans. */}
+            <div style={{ display: "inline-block", color: c.ink, lineHeight: 1 }}>
+              <div style={{ fontFamily: "'Iosevka Charon Mono', Consolas, 'Courier New', monospace", fontSize: 30, fontWeight: 300 }}>{brand.name.split(" ")[0]}</div>
+              <div style={{ fontFamily: "'Inria Sans', 'Helvetica Neue', Arial, sans-serif", fontSize: 12, letterSpacing: "0.28em", marginTop: 4 }}>{brand.name.split(" ").slice(1).join(" ").toUpperCase()}</div>
+            </div>
           </Section>
           {children}
           <Hr style={{ borderColor: c.line, margin: "28px 0 16px" }} />

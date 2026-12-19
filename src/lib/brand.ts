@@ -1,8 +1,8 @@
 // One place for the brand. Change these values and the site, logo wordmark, share card,
 // page titles, emails and the payment window all follow.
 export const brand = {
-  name: "C3D",
-  legalName: "C3D", // TODO: your registered business name (shown on invoices and the footer)
+  name: "C3D WORLD",
+  legalName: "C3D WORLD", // TODO: your registered business name (shown on invoices and the footer)
   tagline: "Personal pieces, made to order and finished by hand.",
   city: "Bhimavaram, Andhra Pradesh",
   email: "hello@c3d.in", // TODO: your real support inbox (must match the domain verified in Resend)

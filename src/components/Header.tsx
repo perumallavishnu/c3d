@@ -21,7 +21,7 @@ export async function Header() {
       ) : null}
       <div className="mx-auto flex h-[60px] max-w-[1320px] md:h-[72px] items-center gap-10 px-[var(--gutter)]">
         <Link href="/" aria-label={`${brand.name} home`} className="logo-link">
-          <Logo />
+          <Logo className="h-[34px] w-auto text-ink md:h-[42px]" />
         </Link>
         <NavLinks admin={admin} variant="desktop" />
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">

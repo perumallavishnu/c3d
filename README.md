@@ -1,6 +1,6 @@
-# C3D store
+# C3D WORLD store
 
-Online shop and custom 3D print quoting for **C3D**, a 3D printing studio in Andhra Pradesh, India.
+Online shop and custom 3D print quoting for **C3D WORLD**, a 3D printing studio in Andhra Pradesh, India.
 
 - **Storefront:** categories, search, sorting and a ready-to-ship filter, products with sizes and finishes, personalised text, dispatch dates
 - **Cart:** works before sign-in (saved on the device) and moves into the account at sign-in; select-to-buy, coupons, live totals with shipping and GST

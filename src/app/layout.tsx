@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Inria_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -7,10 +8,21 @@ import { Footer } from "@/components/Footer";
 import { Motion } from "@/components/Motion";
 import { brand } from "@/lib/brand";
 
-// Cormorant Garamond: a high-contrast Garamond for headings, the voice of a fine shop.
-// Manrope: a calm geometric sans for body, prices and UI; clear numerals on cheap screens.
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const sans = Manrope({ subsets: ["latin"], variable: "--font-sans-text", display: "swap" });
+// The logo's two voices run the whole site.
+// Iosevka Charon Mono (the "C3D"): headings, prices, labels and buttons. Narrow and exact, like a print layer.
+// Inria Sans (the "WORLD"): body text and forms. Humanist and warm, easy to read at 16px on cheap screens.
+const mono = localFont({
+  src: [
+    { path: "../fonts/iosevka-charon-mono-300.woff2", weight: "300", style: "normal" },
+    { path: "../fonts/iosevka-charon-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/iosevka-charon-mono-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/iosevka-charon-mono-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-mono-brand",
+  display: "swap",
+  fallback: ["ui-monospace", "Menlo", "Consolas", "monospace"],
+});
+const sans = Inria_Sans({ subsets: ["latin"], weight: ["300", "400", "700"], style: ["normal", "italic"], variable: "--font-sans-text", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
@@ -40,17 +52,13 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${mono.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: flags }} />
       </head>
       <body className="min-h-dvh">
         <a className="skip-link" href="#main">Skip to content</a>
-        <div id="curtain" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="curtain__bar" />
-          ))}
-        </div>
+        <div id="progress" aria-hidden="true" />
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
         <Footer />

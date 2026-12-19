@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { brand } from "@/lib/brand";
 
 const COLS = [
@@ -31,10 +31,7 @@ export function Footer() {
     <footer className="mt-28 bg-ink text-paper md:mt-36">
       <div className="mx-auto grid max-w-[1320px] gap-12 px-[var(--gutter)] pb-12 pt-16 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="max-w-sm">
-          <span className="inline-flex items-center gap-3">
-            <Mark size={34} mono="var(--color-paper)" />
-            <span className="font-display text-[1.5rem] font-semibold tracking-[0.2em] [font-variant-numeric:lining-nums]">{brand.name.toUpperCase()}</span>
-          </span>
+          <Logo height={60} className="text-paper" />
           <p className="display mt-6 text-[1.7rem] leading-snug text-paper/90">{brand.tagline}</p>
           <p className="mt-5 text-[14px] leading-relaxed text-paper/70">
             Questions about an order or a custom piece? Write to{" "}

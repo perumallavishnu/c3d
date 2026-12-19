@@ -26,8 +26,8 @@
   --color-warn: #8a4b00;
   --color-bad: #a8261c;
 
-  --font-display: var(--font-serif), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-sans-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-mono-brand), "Iosevka Charon Mono", ui-monospace, Consolas, monospace;
+  --font-sans: var(--font-sans-text), "Inria Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 6px;
   --radius-btn: 2px;
@@ -60,20 +60,22 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
 #main:focus { outline: none; }
 
-.num { font-variant-numeric: lining-nums tabular-nums; }
+/* Prices, order numbers, counts: the logo's mono, so figures line up in columns. */
+.num { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }
 
-/* Display type: Cormorant Garamond, medium weight, slightly tight. Large sizes only (>= 28px). */
+/* Display type: Iosevka Charon Mono Light, like the C3D in the logo. Large sizes only (>= 28px).
+   Emphasis switches to Inria Sans Light italic, the WORLD voice, so a headline carries both. */
 .display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.02;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
 }
-.display-tight { font-weight: 600; letter-spacing: -0.005em; }
-.display em, .display i { font-style: italic; }
+.display-tight { font-weight: 400; letter-spacing: -0.015em; }
+.display em, .display i { font-family: var(--font-sans); font-style: italic; font-weight: 300; letter-spacing: -0.01em; }
 
-/* Small spaced capitals: section labels, eyebrows, button labels. */
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+/* Small spaced capitals in the mono: section labels and eyebrows. */
+.eyebrow { font-family: var(--font-display); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
 
 /* Skip link */
 .skip-link {
@@ -88,7 +90,7 @@ p { text-wrap: pretty; }
   position: relative; isolation: isolate; overflow: clip;
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
   min-height: 52px; padding: 0 1.6rem; border-radius: var(--radius-btn);
-  font-weight: 600; font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; white-space: nowrap;
   transition: color .3s, box-shadow .3s, scale .15s var(--ease-out-soft);
 }
 .btn::before {
@@ -187,9 +189,8 @@ html.lenis, html.lenis body { height: auto; }
 .split-line { padding-bottom: 0.1em; margin-bottom: -0.1em; }
 
 /* Curtain: ink panels that rise and lift between pages */
-#curtain { position: fixed; inset: 0; z-index: var(--z-curtain); pointer-events: none; visibility: hidden; overflow: hidden; display: grid; grid-template-rows: repeat(6, 1fr); }
-.curtain__bar { background: var(--color-ink); margin-block: -1px; }
-.curtain__bar:nth-child(even) { background: #1c1b18; }
+/* Navigation progress: a 2px line under the top edge, shown only when a page takes a moment. */
+#progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: var(--z-curtain); pointer-events: none; background: var(--color-accent); transform-origin: 0 50%; visibility: hidden; opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
@@ -199,7 +200,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Print-friendly invoices */
 @media print {
-  header, footer, .no-print, #curtain, .skip-link { display: none !important; }
+  header, footer, .no-print, #progress, .skip-link { display: none !important; }
   body { background: #fff; }
 }
 

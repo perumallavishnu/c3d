@@ -5,7 +5,7 @@ import { AuthError } from "next-auth";
 import { EnvelopeSimple, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { signIn, devLoginEnabled } from "@/auth";
 import { getUser } from "@/lib/session";
-import { Mark } from "@/components/Logo";
+import { Logo } from "@/components/Logo";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Sign in or create an account", robots: { index: false } };
@@ -45,7 +45,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="mx-auto grid max-w-[1320px] gap-12 px-[var(--gutter)] py-14 md:grid-cols-2 md:py-20">
       <div className="max-w-md">
-        <Mark size={40} />
+        <Logo height={52} className="text-ink" />
         <h1 className="display mt-6 text-[clamp(2.4rem,1.8rem+2.4vw,3.6rem)]">Sign in or create an account</h1>
         <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
           No password needed. Continue with Google, or get a one-tap sign-in link by email. New here? The same step creates your account.
