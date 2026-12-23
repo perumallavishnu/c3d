@@ -16,11 +16,11 @@ const categories = [
 
 type P = {
   cat: string; name: string; slug: string; price: number; compare?: number; description: string;
-  personal?: string; max?: number; variants?: [string, number, number][]; featured?: boolean; stock?: number; material?: string; grams?: number; lead?: number;
+  personal?: string; max?: number; variants?: [string, number, number][]; featured?: boolean; stock?: number; material?: string; grams?: number; lead?: number; gift?: boolean;
 };
 
 const products: P[] = [
-  { cat: "name-plates", slug: "family-door-name-plate", name: "Family door name plate", price: 649, compare: 799, featured: true, personal: "Family name", max: 24, grams: 260, lead: 4,
+  { cat: "name-plates", slug: "family-door-name-plate", gift: true, name: "Family door name plate", price: 649, compare: 799, featured: true, personal: "Family name", max: 24, grams: 260, lead: 4,
     description: "Two-colour raised letters on a 25 × 10 cm plate. Telugu, English or both. Comes with screws and double-sided tape.",
     variants: [["Classic 25 × 10 cm", 649, 0], ["Large 35 × 14 cm", 949, 0]] },
   { cat: "name-plates", slug: "desk-name-block", name: "Desk name block", price: 349, personal: "Name and title", max: 30, grams: 120,
@@ -28,18 +28,21 @@ const products: P[] = [
   { cat: "keychains", slug: "name-keychain", name: "Name keychain", price: 149, featured: true, personal: "Name", max: 12, grams: 12, stock: 0,
     description: "Bold two-layer name tag on a steel ring. Light enough for school bags, strong enough for bike keys.",
     variants: [["Red on white", 149, 0], ["Gold silk on black", 179, 0], ["Glow in the dark", 199, 0]] },
-  { cat: "keychains", slug: "bike-number-keychain", name: "Bike number plate keychain", price: 199, personal: "Registration number", max: 13, grams: 15,
+  { cat: "keychains", slug: "bike-number-keychain", gift: true, name: "Bike number plate keychain", price: 199, personal: "Registration number", max: 13, grams: 15,
     description: "A tiny copy of your number plate, in the AP or TS style. Good gift for a new bike." },
-  { cat: "lamps", slug: "lithophane-moon-lamp", name: "Photo moon lamp", price: 1299, compare: 1499, featured: true, grams: 180, lead: 5,
+  { cat: "lamps", slug: "lithophane-moon-lamp", gift: true, name: "Photo moon lamp", price: 1299, compare: 1499, featured: true, grams: 180, lead: 5,
     description: "Your photo printed inside a moon-textured sphere. It looks plain by day and shows the picture when lit. USB powered, warm white LED. Upload the photo after ordering on WhatsApp or email.",
     variants: [["10 cm", 1299, 0], ["15 cm", 1899, 0]] },
-  { cat: "lamps", slug: "lithophane-frame-lamp", name: "Photo frame lamp", price: 999, grams: 220, lead: 5,
+  { cat: "lamps", slug: "lithophane-frame-lamp", gift: true, name: "Photo frame lamp", price: 999, grams: 220, lead: 5,
     description: "A flat lithophane panel in a wooden-look stand with a warm LED base. Rectangle, heart or round.",
     variants: [["Rectangle 15 × 10 cm", 999, 0], ["Heart 14 cm", 1099, 0], ["Round 14 cm", 1099, 0]] },
-  { cat: "idols", slug: "ganesha-idol", name: "Lotus Ganesha idol", price: 299, featured: true, material: "PLA Silk", grams: 60,
+  { cat: "lamps", slug: "god-photo-lamp", gift: true, name: "God photo lamp", price: 1099, grams: 200, lead: 5,
+    description: "Your favourite photo of Balaji, Ganesha, Sai Baba or your family deity, hidden in a lithophane panel that glows when the warm LED base is on. Send the photo on WhatsApp or email after ordering; we check it and share a preview first.",
+    variants: [["Rectangle 15 × 10 cm", 1099, 0], ["Arch 18 × 12 cm", 1399, 0]] },
+  { cat: "idols", slug: "ganesha-idol", gift: true, name: "Lotus Ganesha idol", price: 299, featured: true, material: "PLA Silk", grams: 60,
     description: "Seated Ganesha on a lotus base in silk gold. Smooth finish, no paint to chip. The car dashboard size is printed in heat-resistant PETG so it does not soften in a parked car; the other sizes are silk PLA for indoors.",
     variants: [["Car dashboard 7 cm (PETG)", 299, 6], ["Desk 12 cm", 649, 2], ["Pooja room 20 cm", 1599, 0], ["Hall 30 cm", 3499, 0]] },
-  { cat: "idols", slug: "venkateswara-idol", name: "Venkateswara Swamy idol", price: 449, material: "PLA Silk", grams: 80,
+  { cat: "idols", slug: "venkateswara-idol", gift: true, name: "Venkateswara Swamy idol", price: 449, material: "PLA Silk", grams: 80,
     description: "Standing Srinivasa with detailed crown and namam. Gold silk, optional two-tone hand-painted finish on request.",
     variants: [["10 cm", 449, 0], ["18 cm", 1199, 0], ["28 cm", 2899, 0]] },
   { cat: "desk-and-wall", slug: "self-watering-planter", name: "Self-watering mini planter", price: 399, grams: 140,
@@ -52,7 +55,7 @@ const products: P[] = [
     description: "A vase-mode spiral bowl with a wide ribbed body. Not for hot food or water; perfect for fruit and keys." },
   { cat: "home-helpers", slug: "cable-tidy-set", name: "Cable tidy set", price: 149, stock: 30, grams: 25, material: "TPU",
     description: "Six flexible wraps for chargers and earphones. TPU bends without snapping." },
-  { cat: "stamps-bookmarks", slug: "custom-name-bookmark", name: "Name bookmark", price: 129, personal: "Name or quote", max: 18, grams: 8,
+  { cat: "stamps-bookmarks", slug: "custom-name-bookmark", gift: true, name: "Name bookmark", price: 129, personal: "Name or quote", max: 18, grams: 8,
     description: "Thin, flexible, and the name stands out in relief. Good return gifts for birthdays." },
   { cat: "stamps-bookmarks", slug: "signature-stamp", name: "Signature stamp body", price: 449, personal: "Shop or doctor name", max: 30, grams: 40, lead: 4,
     description: "A self-designed stamp handle with your text in reverse relief. Use with any ink pad." },
@@ -71,7 +74,7 @@ async function main() {
   for (const p of products) {
     const row = await db.product.upsert({
       where: { slug: p.slug },
-      update: {},
+      update: { gift: Boolean(p.gift) },
       create: {
         slug: p.slug,
         name: p.name,
@@ -89,6 +92,7 @@ async function main() {
         material: p.material ?? "PLA",
         weightGrams: p.grams ?? 100,
         featured: Boolean(p.featured),
+        gift: Boolean(p.gift),
         images: [],
         variants: p.variants ? { create: p.variants.map(([label, price, stock], i) => ({ label, pricePaise: r(price), stock, sortOrder: i })) } : undefined,
       },

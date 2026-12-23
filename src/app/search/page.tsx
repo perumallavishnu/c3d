@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
-import { db } from "@/lib/db";
-import { productInclude } from "@/lib/catalog";
+import { searchProducts } from "@/lib/search";
 import { ProductCard } from "@/components/ProductCard";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };
@@ -12,26 +11,7 @@ const SUGGESTIONS = ["Name plate", "Keychain", "Lamp", "Ganesha", "Planter", "Bo
 
 export default async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 60);
-  const words = q.split(/\s+/).filter((w) => w.length > 1).slice(0, 5);
-  const results = words.length
-    ? await db.product.findMany({
-        where: {
-          status: "ACTIVE",
-          category: { visible: true },
-          AND: words.map((w) => ({
-            OR: [
-              { name: { contains: w, mode: "insensitive" as const } },
-              { description: { contains: w, mode: "insensitive" as const } },
-              { category: { name: { contains: w, mode: "insensitive" as const } } },
-              { material: { contains: w, mode: "insensitive" as const } },
-            ],
-          })),
-        },
-        include: productInclude,
-        orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-        take: 48,
-      })
-    : [];
+  const results = await searchProducts(q);
 
   return (
     <div className="mx-auto max-w-[1320px] px-[var(--gutter)] pt-12 md:pt-16">

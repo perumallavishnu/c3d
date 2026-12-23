@@ -151,6 +151,7 @@ model Product {
   weightGrams    Int           @default(100) // shipping weight
   images         String[]
   featured       Boolean       @default(false)
+  gift           Boolean       @default(false) // shown in the Gifts collection
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
@@ -410,4 +411,13 @@ model RateLimit {
   key       String   @id
   count     Int
   resetAt   DateTime
+}
+
+// People who joined the list before launch. Orders from these emails get the launch gift.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  phone     String?
+  createdAt DateTime @default(now())
 }

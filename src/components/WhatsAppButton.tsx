@@ -12,7 +12,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-accent text-white shadow-[0_8px_24px_rgba(21,20,18,0.22)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-accent-ink"
+      className="wa-float fixed bottom-5 right-5 z-40 grid size-14 place-items-center rounded-full bg-accent text-white shadow-[0_8px_24px_rgba(21,20,18,0.22)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-accent-ink"
     >
       <WhatsappLogo size={28} weight="fill" aria-hidden="true" />
     </a>

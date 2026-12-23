@@ -7,6 +7,7 @@ const BY_PRODUCT: Record<string, number[]> = {
   "bike-number-keychain": [0.16, 0.16, 0.9, 0.9, 0.9, 0.9],
   "lithophane-moon-lamp": [0.4, 0.72, 0.9, 0.96, 0.9, 0.72, 0.4, 0.34],
   "lithophane-frame-lamp": [0.68, 0.68, 0.68, 0.68, 0.68, 0.92],
+  "god-photo-lamp": [0.5, 0.62, 0.68, 0.68, 0.68, 0.68, 0.94],
   "ganesha-idol": [0.22, 0.36, 0.3, 0.55, 0.66, 0.72, 0.68, 0.85, 0.95],
   "venkateswara-idol": [0.16, 0.24, 0.2, 0.3, 0.34, 0.36, 0.34, 0.38, 0.42, 0.62],
   "self-watering-planter": [0.92, 0.82, 0.77, 0.72, 0.67, 0.62],

@@ -14,6 +14,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const o = await db.order.findUnique({ where: { id }, include: { items: true, user: true, events: { orderBy: { createdAt: "asc" } }, quote: true } });
   if (!o) notFound();
+  // Waitlist members who order in the first 48 hours after launch get a launch gift in the box.
+  const waitlisted = o.user.email ? await db.waitlistEntry.findUnique({ where: { email: o.user.email.toLowerCase() } }) : null;
   return (
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <div>
@@ -22,6 +24,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <StatusPill status={o.status} />
         </div>
         <p className="mt-1 text-sm text-muted">{o.user.name} · {o.user.email} · {o.user.phone}</p>
+        {waitlisted ? <p className="tape mt-3">Waitlist: add launch gift if ordered within 48 h of launch</p> : null}
         <ul className="mt-6 divide-y divide-line rounded-2xl border border-line bg-card">
           {o.items.map((it) => (
             <li key={it.id} className="flex justify-between gap-4 p-4 text-sm">

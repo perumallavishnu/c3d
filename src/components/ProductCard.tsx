@@ -4,7 +4,7 @@ import { ProductArt } from "@/components/ProductArt";
 import { rupees } from "@/lib/money";
 import { fromPrice, type CatalogProduct } from "@/lib/catalog";
 
-export function ProductCard({ p, priority = false, level = 3 }: { p: CatalogProduct; priority?: boolean; level?: 2 | 3 }) {
+export function ProductCard({ p, priority = false, level = 3, tag }: { p: CatalogProduct; priority?: boolean; level?: 2 | 3; tag?: string }) {
   const price = fromPrice(p);
   const inStock = p.variants.length ? p.variants.some((v) => v.stock > 0) : p.stock > 0;
   const Title = level === 2 ? "h2" : "h3";
@@ -16,7 +16,8 @@ export function ProductCard({ p, priority = false, level = 3 }: { p: CatalogProd
         ) : (
           <ProductArt category={p.category.slug} slug={p.slug} />
         )}
-        {inStock ? <span className="absolute left-3 top-3 rounded-[2px] bg-ink px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-paper">Ready to ship</span> : null}
+        {inStock ? <span className="absolute left-3 top-3 rounded-[2px] bg-ink px-2.5 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-bold uppercase tracking-[0.12em] text-paper">Ready to ship</span> : null}
+        {tag ? <span className="tape absolute right-2 top-3">{tag}</span> : null}
       </div>
       <div className="mt-3 sm:flex sm:items-start sm:justify-between sm:gap-3">
         <Title className="text-[15px] font-medium leading-snug">
@@ -25,6 +26,12 @@ export function ProductCard({ p, priority = false, level = 3 }: { p: CatalogProd
         <p className="num mt-1 shrink-0 text-[15px] font-semibold sm:mt-0">
           {p.variants.length > 1 ? <span className="mr-1 text-xs font-medium text-ink-2">from</span> : null}
           {rupees(price)}
+          {p.comparePaise && p.comparePaise > price && p.variants.length <= 1 ? (
+            <>
+              <s className="ml-1.5 text-[12px] font-normal text-muted">{rupees(p.comparePaise)}</s>
+              <span className="ml-1.5 text-[12px] font-bold text-accent">{Math.round((1 - price / p.comparePaise) * 100)}% off</span>
+            </>
+          ) : null}
         </p>
       </div>
       <p className="mt-1 text-[13px] text-muted">

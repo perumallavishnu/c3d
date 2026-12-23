@@ -108,6 +108,23 @@ export function SignInEmail({ url }: { url: string }) {
   );
 }
 
+export function WaitlistEmail({ name }: { name: string }) {
+  const at = process.env.PRELAUNCH_UNTIL ? new Date(process.env.PRELAUNCH_UNTIL) : null;
+  const when = at && !Number.isNaN(at.getTime()) ? at.toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" }) : null;
+  return (
+    <Shell preview={`You're on the list, ${name}. Your launch gift is saved.`}>
+      <Text style={s.h1}>You&rsquo;re on the list, {name}.</Text>
+      <Text style={s.p}>
+        {when ? `The shop opens on ${when}. ` : "The shop opens soon. "}We will email you the moment the doors open.
+      </Text>
+      <Text style={s.p}>
+        Your launch gift is saved: order with this email in the first 48 hours and we add an extra gift to your box, on top of the stickers and the tiny printed friend every order gets.
+      </Text>
+      <Text style={{ ...s.muted, marginTop: 18 }}>Did not sign up? Reply to this email and we will remove you.</Text>
+    </Shell>
+  );
+}
+
 export function WelcomeEmail({ name }: { name: string }) {
   return (
     <Shell preview={`Welcome to ${brand.name}, ${name}.`}>

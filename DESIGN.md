@@ -63,6 +63,17 @@ sharp at every size and never waits for a font. `Logo` (stacked lockup) and `Mar
 `apple-icon.tsx` and `opengraph-image.tsx` use the full lockup. Secondary logos from the owner
 replace these paths when ready.
 
+## Packaging layer (2026-12-23)
+
+The box is part of the brand. Two extra colours carry it, in small doses only:
+**kraft** `#C9A26B` / `#EFE3CF` (the box) and **tape yellow** `#FFD23F` (packing tape, stickers).
+- `.tape`: a yellow tape strip with torn ends, set 2 degrees off straight. Labels like Trending,
+  Gift, New. `.tape--ink` and `.tape--kraft` variants.
+- `StampLine`: the roller stamp from the boxes as a slow band (`C3D WORLD`, cube, `MADE TO ORDER`...).
+- Kraft panels: Gifts, "In every box", the waitlist page. One kraft band per page at most.
+- **C3D cube submark** (draft, `Cube` in `Logo.tsx`): C, 3, D cut out of an isometric box.
+  Favicon, gifts tile, stamp line. Replace with the final artwork when ready.
+
 ## Grid and shape
 
 12 columns, max 1320 px, gutter `clamp(1rem, 0.5rem + 2vw, 3rem)`. Buttons and chips 2 px radius,

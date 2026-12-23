@@ -16,6 +16,10 @@
   --color-accent: #1f4a3a;
   --color-accent-ink: #163628;
   --color-accent-soft: #e4ece7;
+  /* Packaging layer: the kraft box and the yellow tape. Small doses only: labels, one band per page. */
+  --color-kraft: #c9a26b;
+  --color-kraft-soft: #efe3cf;
+  --color-tape: #ffd23f;
   --color-marigold: #e9a23b;
   --color-marigold-soft: #fbecd2;
   --color-indigo: #2f3e6b;
@@ -211,3 +215,40 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Hero drawing: hidden until its own timeline starts (only when JS and motion are on). */
 .motion [data-hero-art] { visibility: hidden; }
+
+/* Tape label: a strip of yellow packing tape with torn ends, set a hair off straight. */
+.tape {
+  display: inline-flex; align-items: center; gap: .35em;
+  padding: .32em .9em .3em; background: var(--color-tape); color: var(--color-ink);
+  font-family: var(--font-display); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2;
+  clip-path: polygon(0 8%, 4% 0, 2% 22%, 5% 40%, 1% 62%, 4% 80%, 0 100%, 100% 100%, 96% 86%, 99% 66%, 95% 46%, 99% 26%, 96% 10%, 100% 0);
+  rotate: -2deg;
+}
+.tape--kraft { background: var(--color-kraft); }
+.tape--ink { background: var(--color-ink); color: var(--color-tape); }
+
+/* Roller-stamp line: the box stamp, repeated, drifting slowly. Stops under reduced motion. */
+.stamp { overflow: hidden; background: var(--color-kraft-soft); border-block: 1px solid color-mix(in oklab, var(--color-kraft) 45%, transparent); }
+.stamp__track { display: flex; width: max-content; animation: stamp-roll 40s linear infinite; }
+.stamp__run { display: flex; align-items: center; gap: 1.4rem; padding: .7rem .7rem; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #3b2f22; white-space: nowrap; }
+.stamp__run svg { color: #3b2f22; }
+@keyframes stamp-roll { to { transform: translateX(-50%); } }
+@media (hover: hover) { .stamp:hover .stamp__track { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .stamp__track { animation: none; } }
+
+/* Horizontal product rail: snaps on touch, scrolls with buttons on desktop. */
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44%, 1fr); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; min-width: 0; }
+@media (min-width: 640px) { .rail { grid-auto-columns: calc((100% - 2rem) / 3); } }
+@media (min-width: 1024px) { .rail { grid-auto-columns: calc((100% - 4.5rem) / 4); gap: 1.5rem; } }
+
+/* Phone menu drawer (native <dialog>): slides from the left. */
+.drawer::backdrop { background: rgb(21 20 18 / .4); }
+.drawer[open] { animation: drawer-in .35s var(--ease-out-soft); }
+@keyframes drawer-in { from { translate: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } }
+
+/* Bare pages (the pre-launch waitlist) hide the shop header and footer. */
+body:has([data-bare]) > header, body:has([data-bare]) > footer, body:has([data-bare]) .wa-float { display: none; }
+body:has([data-bare]) main { min-height: 100dvh; }
