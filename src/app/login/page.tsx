@@ -7,6 +7,9 @@ import { signIn, devLoginEnabled } from "@/auth";
 import { getUser } from "@/lib/session";
 import { Logo } from "@/components/Logo";
 import { brand } from "@/lib/brand";
+import { rateLimit } from "@/lib/ratelimit";
+import { clientIp, isDisposableEmail, verifyHuman } from "@/lib/security";
+import { BotCheck } from "@/components/BotCheck";
 
 export const metadata: Metadata = { title: "Sign in or create an account", robots: { index: false } };
 
@@ -21,6 +24,10 @@ const ERRORS: Record<string, string> = {
   Verification: "That sign-in link has expired or was already used. Ask for a new one below.",
   OAuthAccountNotLinked: "This email is already registered. Sign in with the email link instead.",
   AccessDenied: "Google did not confirm this email address. Try another account or the email link.",
+  Blocked: "This account is not able to sign in. If you think this is a mistake, email us.",
+  Disposable: "Please use your own email address. Temporary inboxes cannot open an account.",
+  Bot: "Please complete the check above the button and try again.",
+  TooMany: "Too many sign-in attempts from this connection. Please wait an hour and try again.",
 };
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
@@ -33,7 +40,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   async function emailSignIn(form: FormData) {
     "use server";
     const email = String(form.get("email") ?? "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) redirect(`/login?error=InvalidEmail&next=${encodeURIComponent(dest)}`);
+    const back = (code: string) => redirect(`/login?error=${code}&next=${encodeURIComponent(dest)}`);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) back("InvalidEmail");
+    if (!(await verifyHuman(String(form.get("cf-turnstile-response") ?? "")))) back("Bot");
+    if (!(await rateLimit(`signin-ip:${await clientIp()}`, 10, 60 * 60))) back("TooMany");
+    if (isDisposableEmail(email)) back("Disposable");
     try {
       await signIn("email", { email, redirectTo: after });
     } catch (err) {
@@ -88,6 +99,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required className="input" placeholder="you@example.com" />
           </div>
+          <BotCheck />
           <button className="btn btn-ink w-full">
             <EnvelopeSimple size={16} aria-hidden="true" /> Email me a sign-in link
           </button>

@@ -6,7 +6,8 @@ import { rupees } from "@/lib/money";
 import { StatusPill } from "@/components/StatusPill";
 import { brand } from "@/lib/brand";
 import { getSettings } from "@/lib/settings";
-import { ResumePay, PrintButton } from "./OrderClient";
+import { ResumePay, InvoiceLink, BuyAgain, CancelUnpaid, RequestCancel } from "./OrderClient";
+import { OrderProgress } from "@/components/OrderProgress";
 
 export const metadata: Metadata = { title: "Order", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const settings = await getSettings();
 
   return (
-    <div className="mx-auto max-w-[860px] px-4 pt-10 md:px-6">
+    <div className="mx-auto max-w-[860px] px-[var(--gutter)] pb-20 pt-10">
       {placed && order.status !== "PENDING_PAYMENT" ? (
         <div className="no-print mb-8 rounded-[20px] bg-leaf-soft p-6">
           <p className="display display-tight text-2xl">Thank you. Your order is confirmed and in the studio queue.</p>
@@ -37,13 +38,23 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <h1 className="num text-2xl font-semibold tracking-tight">{order.number}</h1>
           <p className="mt-1 text-sm text-muted">Placed {fmt(order.createdAt)}{order.paidAt ? ` · Paid ${fmt(order.paidAt)}` : ""}</p>
         </div>
-        <div className="flex items-center gap-3"><StatusPill status={order.status} /><PrintButton /></div>
+        <StatusPill status={order.status} />
+      </div>
+
+      <div className="no-print mt-6 rounded-[var(--radius-card)] border border-line bg-card px-3 py-5 sm:px-6">
+        <OrderProgress o={{ status: order.status, createdAt: order.createdAt.toISOString(), paidAt: order.paidAt?.toISOString() ?? null, shippedAt: order.shippedAt?.toISOString() ?? null, deliveredAt: order.deliveredAt?.toISOString() ?? null }} />
+      </div>
+
+      <div className="no-print mt-4 flex flex-wrap items-center gap-2">
+        {order.paidAt ? <InvoiceLink orderId={order.id} /> : null}
+        {order.status !== "PENDING_PAYMENT" ? <BuyAgain orderId={order.id} /> : null}
       </div>
 
       {order.status === "PENDING_PAYMENT" ? (
         <div className="no-print mt-6 max-w-sm rounded-[var(--radius-card)] border border-line bg-card p-5">
           <p className="text-sm text-ink-2">This order is saved but not paid yet.</p>
           <div className="mt-3"><ResumePay orderId={order.id} total={rupees(order.totalPaise)} /></div>
+          <div className="mt-3"><CancelUnpaid orderId={order.id} /></div>
         </div>
       ) : null}
 
@@ -54,7 +65,15 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-6 rounded-[22px] border border-line bg-card p-6 sm:grid-cols-2">
+      {order.status === "PAID" || order.status === "PRINTING" ? (
+        <div className="no-print mt-6">
+          {order.cancelRequestedAt ? <p className="text-sm text-ink-2">You asked to cancel on {fmt(order.cancelRequestedAt)}. We will email you shortly.</p> : <RequestCancel orderId={order.id} />}
+        </div>
+      ) : null}
+
+      {order.refundedPaise ? <p className="mt-6 rounded-[var(--radius-card)] bg-paper-2 p-4 text-sm">{rupees(order.refundedPaise)} refunded to your original payment method. Banks take 5 to 7 working days to show it.</p> : null}
+
+      <div className="mt-8 grid gap-6 rounded-[var(--radius-card)] border border-line bg-card p-6 sm:grid-cols-2">
         <div className="text-sm leading-relaxed">
           <p className="label mb-1">From</p>
           {brand.legalName}<br />{brand.city}<br />{brand.email}

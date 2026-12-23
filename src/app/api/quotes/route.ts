@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { clientIp } from "@/lib/security";
 import { getUser } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
 import { putFile, sniffModel } from "@/lib/storage";
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
   // Instant price preview without saving anything.
   // Guests may measure a file (nothing is stored); saving a quote needs an account with a phone.
   if (o.estimateOnly === "1") {
-    const who = user?.id ?? `ip:${(req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown"}`;
+    const who = user?.id ?? `ip:${await clientIp(req.headers)}`;
     if (!(await rateLimit(`estimate:${who}`, user ? 40 : 15, 3600))) return NextResponse.json({ error: "Too many estimates. Try later." }, { status: 429 });
     return NextResponse.json({ estimate: estimate?.totalPaise ?? null, grams: estimate?.grams ?? null, volumeCm3: stats?.volumeCm3 ?? null, sizeMm: stats?.size ?? null });
   }

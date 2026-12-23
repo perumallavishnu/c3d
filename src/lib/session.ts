@@ -8,7 +8,10 @@ export async function getUser() {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return null;
-  return db.user.findUnique({ where: { id } });
+  const user = await db.user.findUnique({ where: { id } });
+  // A blocked account is treated as signed out everywhere, even with a valid cookie.
+  if (!user || user.blockedAt) return null;
+  return user;
 }
 
 export async function requireUser(next = "/") {

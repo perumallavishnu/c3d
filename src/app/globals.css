@@ -63,6 +63,8 @@ p { text-wrap: pretty; }
 
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
 #main:focus { outline: none; }
+/* The search pill shows focus by turning white and opening its list; no extra ring on the input. */
+.search-input:focus, .search-input:focus-visible { outline: none; }
 
 /* Prices, order numbers, counts: the logo's mono, so figures line up in columns. */
 .num { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; }

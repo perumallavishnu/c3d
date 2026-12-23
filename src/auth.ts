@@ -9,6 +9,7 @@ import { authConfig } from "@/auth.config";
 import { sendEmail } from "@/lib/email/send";
 import { SignInEmail } from "@/lib/email/templates";
 import { rateLimit } from "@/lib/ratelimit";
+import { isDisposableEmail, logAdmin } from "@/lib/security";
 import { brand } from "@/lib/brand";
 import { GUEST_CART_COOKIE, mergeGuestCart } from "@/lib/guest-cart";
 
@@ -60,9 +61,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     ...authConfig.callbacks,
-    async signIn({ account, profile }) {
+    async signIn({ account, profile, user, email }) {
       // Google must have verified the address, otherwise anyone could claim an email.
-      if (account?.provider === "google") return profile?.email_verified === true;
+      if (account?.provider === "google" && profile?.email_verified !== true) return false;
+      const address = (user?.email ?? profile?.email ?? "").toLowerCase();
+      if (address) {
+        // Throwaway inboxes cannot open new accounts (existing customers are never locked out by this).
+        const existing = await db.user.findUnique({ where: { email: address }, select: { blockedAt: true } });
+        if (existing?.blockedAt) return "/login?error=Blocked";
+        if (!existing && isDisposableEmail(address)) return "/login?error=Disposable";
+      }
+      void email;
       return true;
     },
   },
@@ -70,6 +79,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user }) {
       if (user.email && adminEmails.includes(user.email.toLowerCase())) {
         await db.user.update({ where: { email: user.email }, data: { role: "ADMIN" } });
+        await logAdmin(user.email, "admin.sign-in");
       }
       // Carry over anything added to the cart before signing in.
       if (user.id) {

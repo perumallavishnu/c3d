@@ -1,4 +1,5 @@
 "use client";
+import { BotCheck } from "@/components/BotCheck";
 import { useActionState } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import { joinWaitlist } from "@/app/actions/waitlist";
@@ -35,6 +36,7 @@ export function WaitlistForm() {
         <input id="w-company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
       {state?.error ? <p className="text-[14px] font-bold text-bad" role="alert">{state.error}</p> : null}
+      <BotCheck />
       <button className="btn btn-ink mt-1 w-full" disabled={pending}>
         {pending ? "Saving your spot…" : "Join the list"} <ArrowRight size={16} aria-hidden="true" />
       </button>

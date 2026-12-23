@@ -1,9 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { clientIp, verifyHuman } from "@/lib/security";
 import { assertAdmin, getUser } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
 import { sendEmail } from "@/lib/email/send";
@@ -77,8 +77,9 @@ const contactSchema = z.object({
 });
 
 export async function sendContact(_: unknown, form: FormData): Promise<{ ok: boolean; error?: string }> {
-  const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  const ip = await clientIp();
   if (!(await rateLimit(`contact:${ip}`, 5, 60 * 60))) return { ok: false, error: "Too many messages from this connection. Please email us directly." };
+  if (!(await verifyHuman(String(form.get("cf-turnstile-response") ?? "")))) return { ok: false, error: "Please complete the check and try again." };
   const parsed = contactSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
   const { company: _hp, ...data } = parsed.data;

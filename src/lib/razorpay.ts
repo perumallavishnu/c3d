@@ -33,6 +33,29 @@ export async function fetchPayment(paymentId: string) {
   return (await res.json()) as { id: string; order_id: string; amount: number; currency: string; status: string };
 }
 
+/** All payment attempts for one of our Razorpay orders (to settle orders whose browser callback never came). */
+export async function fetchOrderPayments(razorpayOrderId: string) {
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(razorpayOrderId)}/payments`, {
+    headers: { Authorization: authHeader() },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Razorpay order lookup failed: ${res.status}`);
+  return ((await res.json()) as { items: { id: string; order_id: string; amount: number; currency: string; status: string; method?: string; created_at: number }[] }).items;
+}
+
+/** Refunds part or all of a captured payment. Money goes back to the customer's original method. */
+export async function refundPayment(paymentId: string, amountPaise: number, notes: Record<string, string>) {
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: "POST",
+    headers: { Authorization: authHeader(), "Content-Type": "application/json" },
+    body: JSON.stringify({ amount: amountPaise, speed: "normal", notes }),
+    cache: "no-store",
+  });
+  const data = (await res.json().catch(() => ({}))) as { id?: string; status?: string; error?: { description?: string } };
+  if (!res.ok || !data.id) throw new Error(data.error?.description ?? `Razorpay refund failed: ${res.status}`);
+  return { id: data.id, status: data.status ?? "pending" };
+}
+
 function safeEqualHex(a: string, b: string) {
   const ab = Buffer.from(a, "utf8");
   const bb = Buffer.from(b, "utf8");

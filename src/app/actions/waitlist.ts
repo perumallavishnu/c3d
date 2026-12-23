@@ -1,7 +1,7 @@
 "use server";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { clientIp, isDisposableEmail, verifyHuman } from "@/lib/security";
 import { rateLimit } from "@/lib/ratelimit";
 import { sendEmail } from "@/lib/email/send";
 import { WaitlistEmail } from "@/lib/email/templates";
@@ -14,11 +14,13 @@ const schema = z.object({
 });
 
 export async function joinWaitlist(_: unknown, form: FormData): Promise<{ ok: boolean; error?: string; again?: boolean }> {
-  const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  const ip = await clientIp();
   if (!(await rateLimit(`waitlist:${ip}`, 8, 60 * 60))) return { ok: false, error: "Too many tries from this connection. Please try again in a while." };
   const parsed = schema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
   const { name, email, phone } = parsed.data;
+  if (!(await verifyHuman(String(form.get("cf-turnstile-response") ?? "")))) return { ok: false, error: "Please complete the check and try again." };
+  if (isDisposableEmail(email)) return { ok: false, error: "Please use your own email address, not a temporary inbox." };
   const existing = await db.waitlistEntry.findUnique({ where: { email } });
   if (existing) return { ok: true, again: true };
   await db.waitlistEntry.create({ data: { name, email, phone } });

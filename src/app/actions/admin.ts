@@ -14,6 +14,7 @@ import { sendEmail } from "@/lib/email/send";
 import { ShippedEmail, DeliveredEmail, OrderCancelledEmail, QuoteReadyEmail } from "@/lib/email/templates";
 import type { OrderStatus, ProductStatus } from "@prisma/client";
 import { brand } from "@/lib/brand";
+import { logAdmin } from "@/lib/security";
 
 export type AdminState = { error?: string; ok?: string };
 
@@ -66,7 +67,8 @@ function parseVariants(text: string) {
 }
 
 export async function saveProduct(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveProduct", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   try {
     const id = str(form, "id") || null;
     const name = str(form, "name");
@@ -126,13 +128,15 @@ export async function saveProduct(_: AdminState, form: FormData): Promise<AdminS
 }
 
 export async function setProductStatus(id: string, status: ProductStatus) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "setProductStatus", id, String(status));
   await db.product.update({ where: { id }, data: { status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).parse(status) } });
   refreshStore();
 }
 
 export async function deleteProduct(id: string) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "deleteProduct", id, null);
   const used = await db.orderItem.count({ where: { productId: id } });
   // Products with past orders are archived, not deleted, so invoices stay intact.
   if (used > 0) await db.product.update({ where: { id }, data: { status: "ARCHIVED" } });
@@ -144,7 +148,8 @@ export async function deleteProduct(id: string) {
 // ---------------- Categories ----------------
 
 export async function saveCategory(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveCategory", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   const id = str(form, "id");
   const name = str(form, "name");
   if (name.length < 2) return { error: "Name is required." };
@@ -156,7 +161,8 @@ export async function saveCategory(_: AdminState, form: FormData): Promise<Admin
 }
 
 export async function toggleCategory(id: string, visible: boolean) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "toggleCategory", id, String(visible));
   await db.category.update({ where: { id }, data: { visible } });
   refreshStore();
 }
@@ -164,7 +170,8 @@ export async function toggleCategory(id: string, visible: boolean) {
 // ---------------- Homepage sections ----------------
 
 export async function saveSection(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveSection", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   const id = str(form, "id");
   const title = str(form, "title");
   if (title.length < 2) return { error: "Title is required." };
@@ -190,13 +197,15 @@ export async function saveSection(_: AdminState, form: FormData): Promise<AdminS
 }
 
 export async function toggleSection(id: string, visible: boolean) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "toggleSection", id, String(visible));
   await db.section.update({ where: { id }, data: { visible } });
   refreshStore();
 }
 
 export async function deleteSection(id: string) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "deleteSection", id, null);
   await db.section.delete({ where: { id } });
   refreshStore();
 }
@@ -204,7 +213,8 @@ export async function deleteSection(id: string) {
 // ---------------- Banners ----------------
 
 export async function saveBanner(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveBanner", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   try {
     const id = str(form, "id");
     const title = str(form, "title");
@@ -236,13 +246,15 @@ export async function saveBanner(_: AdminState, form: FormData): Promise<AdminSt
 }
 
 export async function toggleBanner(id: string, active: boolean) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "toggleBanner", id, String(active));
   await db.banner.update({ where: { id }, data: { active } });
   refreshStore();
 }
 
 export async function deleteBanner(id: string) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "deleteBanner", id, null);
   await db.banner.delete({ where: { id } });
   refreshStore();
 }
@@ -250,7 +262,8 @@ export async function deleteBanner(id: string) {
 // ---------------- Coupons ----------------
 
 export async function saveCoupon(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveCoupon", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   const code = str(form, "code").toUpperCase();
   if (!/^[A-Z0-9]{3,20}$/.test(code)) return { error: "Code: 3-20 letters or numbers." };
   const percent = Number(str(form, "percentOff")) || null;
@@ -272,7 +285,8 @@ export async function saveCoupon(_: AdminState, form: FormData): Promise<AdminSt
 }
 
 export async function toggleCoupon(id: string, active: boolean) {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "toggleCoupon", id, String(active));
   await db.coupon.update({ where: { id }, data: { active } });
   revalidatePath("/admin/coupons");
 }
@@ -281,10 +295,11 @@ export async function toggleCoupon(id: string, active: boolean) {
 
 const NEXT: Record<OrderStatus, OrderStatus[]> = {
   PENDING_PAYMENT: ["CANCELLED"],
-  PAID: ["PRINTING", "SHIPPED", "REFUNDED"],
-  PRINTING: ["SHIPPED", "REFUNDED"],
+  // Refunded is reached only through refundOrder, which actually sends the money back.
+  PAID: ["PRINTING", "SHIPPED"],
+  PRINTING: ["SHIPPED"],
   SHIPPED: ["DELIVERED"],
-  DELIVERED: ["REFUNDED"],
+  DELIVERED: [],
   CANCELLED: [],
   REFUNDED: [],
 };
@@ -320,6 +335,7 @@ export async function updateOrder(_: AdminState, form: FormData): Promise<AdminS
     include: { items: true, user: true },
   });
 
+  await logAdmin(admin.email, "order.status", updated.number, `${order.status} -> ${to}`);
   if (to === "SHIPPED") await sendEmail(updated.user.email, `Shipped: order ${updated.number}`, ShippedEmail({ order: updated }));
   if (to === "DELIVERED") await sendEmail(updated.user.email, `Delivered. Thank you from ${brand.name}`, DeliveredEmail({ order: updated }));
   if (to === "CANCELLED" || to === "REFUNDED") await sendEmail(updated.user.email, `Order ${updated.number} ${to === "REFUNDED" ? "refunded" : "cancelled"}`, OrderCancelledEmail({ order: updated, refunded: to === "REFUNDED" }));
@@ -331,7 +347,8 @@ export async function updateOrder(_: AdminState, form: FormData): Promise<AdminS
 // ---------------- Quotes ----------------
 
 export async function priceQuote(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "priceQuote", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   const id = str(form, "id");
   const action = str(form, "action");
   const quote = await db.quote.findUnique({ where: { id } });
@@ -358,7 +375,8 @@ export async function priceQuote(_: AdminState, form: FormData): Promise<AdminSt
 // ---------------- Settings ----------------
 
 export async function saveSettings(_: AdminState, form: FormData): Promise<AdminState> {
-  await assertAdmin();
+  const admin = await assertAdmin();
+  await logAdmin(admin.email, "saveSettings", str(form, "id") || str(form, "name") || str(form, "code") || null, null);
   const shipping = toPaise(form.get("shipping"));
   const freeOver = toPaise(form.get("freeOver"));
   const serviceMin = toPaise(form.get("serviceMin"));

@@ -1,3 +1,4 @@
+import { RecordView } from "@/components/RecordView";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +12,8 @@ import { brand } from "@/lib/brand";
 import { getUser } from "@/lib/session";
 import { canReview, productReviews } from "@/lib/reviews";
 import { WishlistButton } from "@/components/WishlistButton";
+import { ShareButton } from "@/components/ShareButton";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Stars } from "@/components/Stars";
 
@@ -55,6 +58,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="mx-auto max-w-[1320px] px-[var(--gutter)] pt-6  md:pt-10">
+      <RecordView product={{ name: p.name, slug: p.slug, category: p.category.name, categorySlug: p.category.slug, image: p.images[0] ?? null, price: fromPrice(p), from: p.variants.length > 1 }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav className="text-sm font-medium text-ink-2" aria-label="Breadcrumb">
         <Link href="/shop" className="draw inline-block py-1">Shop</Link> <span aria-hidden="true">/</span>{" "}
@@ -96,7 +100,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               personalizationLabel={p.personalizationLabel}
               personalizationMax={p.personalizationMax}
             />
-            <div className="mt-3"><WishlistButton productId={p.id} initial={saved} /></div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1"><WishlistButton productId={p.id} initial={saved} /><ShareButton title={p.name} path={`/p/${p.slug}`} /></div>
           </div>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-ink pt-5 text-sm">
             <dt className="text-muted">Material</dt>
@@ -155,6 +159,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
       ) : null}
+
+      <RecentlyViewed exclude={p.slug} />
     </div>
   );
 }

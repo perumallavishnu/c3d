@@ -1,9 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { clientIp } from "@/lib/security";
 import { getUser } from "@/lib/session";
 import { rateLimit } from "@/lib/ratelimit";
 import { GUEST_CART_COOKIE, GUEST_CART_MAX, checkItem, guestCookieOptions, parseGuestCart, serializeGuestCart } from "@/lib/guest-cart";
@@ -18,8 +19,7 @@ const addSchema = z.object({
 export type CartResult = { ok: boolean; error?: string };
 
 async function clientKey() {
-  const h = await headers();
-  return (h.get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  return clientIp();
 }
 
 async function readGuest() {

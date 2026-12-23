@@ -56,6 +56,8 @@ model User {
   role          Role      @default(CUSTOMER)
   welcomedAt    DateTime?
   marketingOptIn Boolean  @default(true)
+  blockedAt     DateTime? // blocked customers cannot sign in or pay
+  blockReason   String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -282,6 +284,9 @@ model Order {
   deliveredAt       DateTime?
   reminderSentAt    DateTime?
   reviewAskedAt     DateTime?
+  cancelRequestedAt DateTime?
+  cancelReason      String?
+  refundedPaise     Int         @default(0)
   notes             String?
   quoteId           String?     @unique
   createdAt         DateTime    @default(now())
@@ -291,6 +296,7 @@ model Order {
   items OrderItem[]
   quote Quote?      @relation(fields: [quoteId], references: [id])
   events OrderEvent[]
+  refunds Refund[]
 
   @@index([userId, createdAt])
   @@index([status])
@@ -324,7 +330,39 @@ model OrderEvent {
 model PaymentEvent {
   id        String   @id // razorpay event id
   type      String
+  paymentId String?
+  orderRef  String? // our order number, when we could match it
+  amount    Int?
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Refund {
+  id               String   @id @default(cuid())
+  orderId          String
+  razorpayRefundId String?  @unique
+  amountPaise      Int
+  reason           String?
+  status           String   @default("created") // created | processed | failed | manual
+  byEmail          String
+  createdAt        DateTime @default(now())
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+// Who did what in the admin. Written by the server only; there is no way to edit or delete rows from the site.
+model AdminLog {
+  id         String   @id @default(cuid())
+  adminEmail String
+  action     String
+  target     String?
+  detail     String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // ---------- Custom print quotes ----------

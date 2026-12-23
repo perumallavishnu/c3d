@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { cookies } from "next/headers";
 import { ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { getUser } from "@/lib/session";
@@ -27,6 +28,7 @@ export default async function Cart({ searchParams }: { searchParams: Promise<{ c
         <h1 className="display mt-4 text-[length:var(--t-l)]">Your cart is empty</h1>
         <p className="mt-4 text-ink-2">A name keychain or a door name plate is a lovely first order.</p>
         <Link href="/shop" className="btn btn-ink mt-8">Shop the collection</Link>
+        <RecentlyViewed className="mt-20 text-left" />
       </div>
     );
   }

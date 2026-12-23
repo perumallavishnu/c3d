@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.product.findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true } }),
   ]);
   const base = brand.siteUrl;
-  const pages = ["/", "/shop", "/gifts", "/custom", "/about", "/help", "/contact", "/legal/shipping", "/legal/refunds", "/legal/terms", "/legal/privacy"];
+  const pages = ["/", "/shop", "/gifts", "/track", "/custom", "/about", "/help", "/contact", "/legal/shipping", "/legal/refunds", "/legal/terms", "/legal/privacy"];
   return [
     ...pages.map((p) => ({ url: `${base}${p}` })),
     ...categories.map((c) => ({ url: `${base}/shop/${c.slug}` })),

@@ -5,7 +5,7 @@ import { isPrelaunch, PREVIEW_COOKIE } from "@/lib/launch";
 
 const { auth } = NextAuth(authConfig);
 
-const PROTECTED = ["/account", "/wishlist", "/checkout", "/admin", "/onboarding", "/custom/new"];
+const PROTECTED = ["/account", "/wishlist", "/checkout", "/admin", "/onboarding", "/custom/new", "/invoice"];
 
 // Paths that stay open while the waitlist is up: the waitlist itself, sign-in (so the team can
 // reach admin), admin, and the legal pages linked from emails.

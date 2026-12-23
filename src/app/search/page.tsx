@@ -1,3 +1,4 @@
+import { RecordSearch } from "@/components/RecordView";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
@@ -15,6 +16,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
 
   return (
     <div className="mx-auto max-w-[1320px] px-[var(--gutter)] pt-12 md:pt-16">
+      <RecordSearch term={q} />
       <h1 className="display text-[length:var(--t-xl)]">{q ? <>Results for <em>“{q}”</em></> : "Search the collection"}</h1>
       <form action="/search" role="search" className="mt-8 flex max-w-xl gap-2">
         <label htmlFor="q" className="sr-only">Search products</label>

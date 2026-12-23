@@ -115,6 +115,7 @@ export function MobileMenu({ admin, cats, signedIn }: { admin: boolean; cats: Me
   const pages = [
     ...PAGES,
     { href: "/legal/shipping", label: "Delivery" },
+    { href: "/track", label: "Track your order" },
     { href: "/help", label: "Help and FAQ" },
     { href: signedIn ? "/account" : "/login", label: signedIn ? "Your account" : "Sign in" },
     ...(admin ? [{ href: "/admin", label: "Admin" }] : []),

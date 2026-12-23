@@ -1,5 +1,6 @@
 "use client";
 
+import { BotCheck } from "@/components/BotCheck";
 import { useActionState } from "react";
 import { sendContact } from "@/app/actions/engage";
 
@@ -42,6 +43,7 @@ export function ContactForm() {
         <input id="c-company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
       {state?.error ? <p className="err" role="alert">{state.error}</p> : null}
+      <BotCheck />
       <button className="btn btn-ink w-fit" disabled={pending}>{pending ? "Sending" : "Send message"}</button>
     </form>
   );

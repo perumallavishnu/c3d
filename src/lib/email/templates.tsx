@@ -337,3 +337,27 @@ export function ContactMessageEmail({ m }: { m: ContactMessage }) {
     </Shell>
   );
 }
+
+export function RefundEmail({ order, amountPaise }: { order: FullOrder; amountPaise: number }) {
+  return (
+    <Shell preview={`${rupees(amountPaise)} refunded for order ${order.number}.`}>
+      <Text style={s.h1}>We have refunded {rupees(amountPaise)}.</Text>
+      <Text style={s.p}>
+        This is for order {order.number}. The money goes back to the card, UPI or bank account you paid with. Banks usually take 5 to 7 working days to show it.
+      </Text>
+      {order.notes ? <Text style={s.p}>Note from us: {order.notes}</Text> : null}
+    </Shell>
+  );
+}
+
+export function AdminCancelRequestEmail({ order, reason }: { order: FullOrder; reason: string }) {
+  return (
+    <Shell preview={`Cancellation request for ${order.number}`}>
+      <Text style={s.h1}>{order.shipName} asked to cancel {order.number}.</Text>
+      <Text style={s.p}>Reason: {reason || "not given"}. Total paid: {rupees(order.totalPaise)}.</Text>
+      <Button href={`${site}/admin/orders/${order.id}`} style={s.btn}>
+        Review in admin
+      </Button>
+    </Shell>
+  );
+}

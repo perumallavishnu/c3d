@@ -16,6 +16,7 @@ const COLS = [
   {
     h: "Help",
     links: [
+      { href: "/track", label: "Track your order" },
       { href: "/help", label: "Help and FAQ" },
       { href: "/contact", label: "Contact us" },
       { href: "/legal/shipping", label: "Delivery" },
